@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { onAuthStateChanged, signInWithEmailAndPassword, signOut } from "firebase/auth";
 import { auth } from "./firebase";
 import CreatorPage from "./CreatorPage";
+import OpsPage from "./OpsPage";
 
 // emulator users from data/seed.json, all share one password
 const DEMO_USERS = [
@@ -63,7 +64,7 @@ export default function App() {
         <span>{session.email}</span>
         <button onClick={() => signOut(auth)}>Sign out</button>
       </header>
-      {session.isOps ? <p>TODO</p> : <CreatorPage uid={session.uid} />}
+      {session.isOps ? <OpsPage /> : <CreatorPage uid={session.uid} />}
     </main>
   );
 }
