@@ -4,6 +4,7 @@
   "private": true,
   "type": "module",
   "scripts": {
+    "emulators": "npm --prefix functions run build && firebase emulators:start --only auth,firestore,functions",
     "seed": "tsx scripts/seed.ts",
     "test": "firebase emulators:exec --only firestore \"vitest run\""
   },
