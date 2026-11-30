@@ -1,122 +1,69 @@
-import { useState } from 'react'
-import heroImg from './assets/hero.png'
-import reactLogo from './assets/react.svg'
-import viteLogo from './assets/vite.svg'
-import './App.css'
+import { useEffect, useState } from "react";
+import { onAuthStateChanged, signInWithEmailAndPassword, signOut } from "firebase/auth";
+import { auth } from "./firebase";
+import CreatorPage from "./CreatorPage";
 
-function App() {
-  const [count, setCount] = useState(0)
+// emulator users from data/seed.json, all share one password
+const DEMO_USERS = [
+  { label: "Creator A", email: "a@example.com" },
+  { label: "Creator B", email: "b@example.com" },
+  { label: "Ops", email: "ops@example.com" },
+];
+
+type Session = { uid: string; email: string; isOps: boolean };
+
+export default function App() {
+  // undefined = still checking, null = signed out
+  const [session, setSession] = useState<Session | null | undefined>(undefined);
+  const [loginError, setLoginError] = useState(false);
+
+  useEffect(
+    () =>
+      onAuthStateChanged(auth, async (user) => {
+        if (!user) return setSession(null);
+        const token = await user.getIdTokenResult();
+        setSession({ uid: user.uid, email: user.email ?? "", isOps: token.claims.ops === true });
+      }),
+    [],
+  );
+
+  async function login(email: string) {
+    setLoginError(false);
+    try {
+      await signInWithEmailAndPassword(auth, email, "password123");
+    } catch {
+      setLoginError(true);
+    }
+  }
+
+  if (session === undefined) return <p className="note">Loading...</p>;
+
+  if (session === null) {
+    return (
+      <main>
+        <h1>Submission review</h1>
+        <p>Sign in as:</p>
+        <div className="row">
+          {DEMO_USERS.map((u) => (
+            <button key={u.email} onClick={() => login(u.email)}>
+              {u.label}
+            </button>
+          ))}
+        </div>
+        {loginError && <p className="error">Sign in failed. Are the emulators running and seeded?</p>}
+      </main>
+    );
+  }
 
   return (
-    <>
-      <section id="center">
-        <div className="hero">
-          <img src={heroImg} className="base" width="170" height="179" alt="" />
-          <img src={reactLogo} className="framework" alt="React logo" />
-          <img src={viteLogo} className="vite" alt="Vite logo" />
-        </div>
-        <div>
-          <h1>Get started</h1>
-          <p>
-            Edit <code>src/App.tsx</code> and save to test <code>HMR</code>
-          </p>
-        </div>
-        <button
-          type="button"
-          className="counter"
-          onClick={() => setCount((count) => count + 1)}
-        >
-          Count is {count}
-        </button>
-      </section>
-
-      <div className="ticks"></div>
-
-      <section id="next-steps">
-        <div id="docs">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#documentation-icon"></use>
-          </svg>
-          <h2>Documentation</h2>
-          <p>Your questions, answered</p>
-          <ul>
-            <li>
-              <a href="https://vite.dev/" target="_blank">
-                <img className="logo" src={viteLogo} alt="" />
-                Explore Vite
-              </a>
-            </li>
-            <li>
-              <a href="https://react.dev/" target="_blank">
-                <img className="button-icon" src={reactLogo} alt="" />
-                Learn more
-              </a>
-            </li>
-          </ul>
-        </div>
-        <div id="social">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#social-icon"></use>
-          </svg>
-          <h2>Connect with us</h2>
-          <p>Join the Vite community</p>
-          <ul>
-            <li>
-              <a href="https://github.com/vitejs/vite" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#github-icon"></use>
-                </svg>
-                GitHub
-              </a>
-            </li>
-            <li>
-              <a href="https://chat.vite.dev/" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#discord-icon"></use>
-                </svg>
-                Discord
-              </a>
-            </li>
-            <li>
-              <a href="https://x.com/vite_js" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#x-icon"></use>
-                </svg>
-                X.com
-              </a>
-            </li>
-            <li>
-              <a href="https://bsky.app/profile/vite.dev" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#bluesky-icon"></use>
-                </svg>
-                Bluesky
-              </a>
-            </li>
-          </ul>
-        </div>
-      </section>
-
-      <div className="ticks"></div>
-      <section id="spacer"></section>
-    </>
-  )
+    <main>
+      <header className="row">
+        <h1>Submission review</h1>
+        <span className="spacer" />
+        <span>{session.email}</span>
+        <button onClick={() => signOut(auth)}>Sign out</button>
+      </header>
+      {session.isOps ? <p>TODO</p> : <CreatorPage uid={session.uid} />}
+    </main>
+  );
 }
-
-export default App
