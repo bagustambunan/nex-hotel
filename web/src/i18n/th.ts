@@ -1,0 +1,76 @@
+import type { Key } from "./en";
+
+// Record<Key, string>: a missing or extra key is a type error, the parity test catches the rest
+export const th: Record<Key, string> = {
+  "app.title": "ตรวจสอบผลงาน",
+  "app.toggle": "English",
+  "app.signOut": "ออกจากระบบ",
+  "app.loading": "กำลังโหลด...",
+  "app.signInAs": "เข้าสู่ระบบในฐานะ:",
+  "app.loginFailed": "เข้าสู่ระบบไม่สำเร็จ เปิด emulator และ seed ข้อมูลแล้วหรือยัง",
+  "app.userCreatorA": "ครีเอเตอร์ A",
+  "app.userCreatorB": "ครีเอเตอร์ B",
+  "app.userOps": "ทีมปฏิบัติการ",
+
+  "status.pending": "รอตรวจสอบ",
+  "status.approved": "อนุมัติแล้ว",
+  "status.rejected": "ถูกปฏิเสธ",
+  "status.paid": "จ่ายแล้ว",
+
+  "table.campaign": "แคมเปญ",
+  "table.creator": "ครีเอเตอร์",
+  "table.link": "ลิงก์",
+  "table.status": "สถานะ",
+  "table.submitted": "ส่งเมื่อ",
+  "table.line": "บรรทัด",
+  "table.reason": "เหตุผล",
+
+  "filter.all": "ทั้งหมด",
+  "filter.status": "สถานะ",
+  "filter.campaign": "แคมเปญ",
+
+  "creator.heading": "ส่งวิดีโอ",
+  "creator.urlPlaceholder": "https://www.tiktok.com/@you/video/123",
+  "creator.submit": "ส่ง",
+  "creator.submitting": "กำลังส่ง...",
+  "creator.campaignsError": "โหลดแคมเปญไม่สำเร็จ",
+  "creator.pickCampaign": "กรุณาเลือกแคมเปญ",
+  "creator.invalidUrl": "กรุณาใส่ลิงก์วิดีโอ TikTok",
+  "creator.mine": "ผลงานของฉัน",
+  "creator.empty": "ยังไม่มีผลงาน",
+  "creator.listError": "โหลดผลงานไม่สำเร็จ: {message}",
+
+  "ops.heading": "คิวตรวจสอบ",
+  "ops.listError": "โหลดผลงานไม่สำเร็จ: {message}",
+  "ops.empty": "ไม่มีรายการที่ตรงกับตัวกรอง",
+  "ops.approve": "อนุมัติ",
+  "ops.reject": "ปฏิเสธ",
+  "ops.reasonPlaceholder": "เหตุผล",
+  "ops.confirmReject": "ยืนยันการปฏิเสธ",
+  "ops.cancel": "ยกเลิก",
+  "ops.markPaid": "ทำเครื่องหมายว่าจ่ายแล้ว",
+
+  "error.notAllowed": "คุณไม่มีสิทธิ์ทำรายการนี้",
+  "error.invalid": "ข้อมูลบางส่วนขาดหายหรือไม่ถูกต้อง",
+  "error.notFound": "ไม่พบผลงานนี้แล้ว",
+  "error.conflict": "มีคนอื่นเปลี่ยนแปลงผลงานนี้ไปแล้ว",
+  "error.unknown": "เกิดข้อผิดพลาด กรุณาลองใหม่",
+
+  "import.heading": "นำเข้าครีเอเตอร์",
+  "import.button": "นำเข้า",
+  "import.busy": "กำลังนำเข้า...",
+  "import.result": "นำเข้า {imported} รายการ ข้าม {skipped} รายการ",
+
+  "csv.name": "ไม่มีชื่อ",
+  "csv.email": "อีเมลไม่ถูกต้อง",
+  "csv.formula": "ชื่อหรือเมืองขึ้นต้นด้วย = + - @ (สูตรสเปรดชีต)",
+  "csv.handle": "TikTok handle ต้องขึ้นต้นด้วย @",
+  "csv.duplicate": "อีเมลซ้ำ พบครั้งแรกที่บรรทัด {line}",
+  "csv.unreadable": "อ่านแถวนี้ไม่ได้",
+  "csv.alreadyImported": "ครีเอเตอร์ที่ใช้อีเมลนี้ถูกนำเข้าแล้ว",
+  "csv.writeFailed": "บันทึกแถวนี้ไม่สำเร็จ",
+
+  "export.heading": "ส่งออกยอดจ่าย",
+  "export.button": "ส่งออก CSV",
+  "export.empty": "ไม่มีผลงานที่อนุมัติในเดือน {month}",
+};

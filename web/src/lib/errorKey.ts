@@ -1,17 +1,19 @@
+import type { Key } from "../i18n/en";
+
 // callable errors arrive as "functions/<code>", firestore rule denials as plain codes
-export function errorMessage(err: unknown): string {
+export function errorKey(err: unknown): Key {
   const code = String((err as { code?: string }).code ?? "").replace(/^functions\//, "");
   switch (code) {
     case "permission-denied":
     case "unauthenticated":
-      return "You are not allowed to do that.";
+      return "error.notAllowed";
     case "invalid-argument":
-      return "Some input is missing or invalid.";
+      return "error.invalid";
     case "not-found":
-      return "This submission no longer exists.";
+      return "error.notFound";
     case "failed-precondition":
-      return "Someone else already changed this submission.";
+      return "error.conflict";
     default:
-      return "Something went wrong. Please try again.";
+      return "error.unknown";
   }
 }

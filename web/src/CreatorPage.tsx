@@ -1,14 +1,19 @@
 import { useEffect, useState, type FormEvent } from "react";
 import { addDoc, collection, getDocs, onSnapshot, query, serverTimestamp, where } from "firebase/firestore";
 import { db } from "./firebase";
+import { useI18n } from "./i18n/context";
+import type { Key } from "./i18n/en";
+import { errorKey } from "./lib/errorKey";
 import { isTikTokUrl } from "./lib/validateTikTokUrl";
 import type { Campaign, Submission } from "./types";
 
 export default function CreatorPage({ uid }: { uid: string }) {
+  const { lang, t } = useI18n();
   const [campaigns, setCampaigns] = useState<Campaign[]>([]);
   const [campaignId, setCampaignId] = useState("");
   const [url, setUrl] = useState("");
-  const [formError, setFormError] = useState("");
+  // a key, not text, so the message follows the language toggle
+  const [formError, setFormError] = useState<Key | null>(null);
   const [saving, setSaving] = useState(false);
 
   const [submissions, setSubmissions] = useState<Submission[] | null>(null); // null = loading
@@ -21,7 +26,7 @@ export default function CreatorPage({ uid }: { uid: string }) {
         setCampaigns(list);
         setCampaignId((current) => current || list[0]?.id || "");
       })
-      .catch(() => setFormError("Could not load campaigns."));
+      .catch(() => setFormError("creator.campaignsError"));
   }, []);
 
   useEffect(
@@ -43,9 +48,9 @@ export default function CreatorPage({ uid }: { uid: string }) {
 
   async function submit(e: FormEvent) {
     e.preventDefault();
-    setFormError("");
-    if (!campaignId) return setFormError("Pick a campaign.");
-    if (!isTikTokUrl(url)) return setFormError("Enter a TikTok video link.");
+    setFormError(null);
+    if (!campaignId) return setFormError("creator.pickCampaign");
+    if (!isTikTokUrl(url)) return setFormError("creator.invalidUrl");
 
     setSaving(true);
     try {
@@ -58,7 +63,7 @@ export default function CreatorPage({ uid }: { uid: string }) {
       });
       setUrl("");
     } catch (err) {
-      setFormError(`Could not submit: ${(err as Error).message}`);
+      setFormError(errorKey(err));
     } finally {
       setSaving(false);
     }
@@ -68,7 +73,7 @@ export default function CreatorPage({ uid }: { uid: string }) {
 
   return (
     <>
-      <h2>Submit a video</h2>
+      <h2>{t("creator.heading")}</h2>
       <form onSubmit={submit} className="row">
         <select value={campaignId} onChange={(e) => setCampaignId(e.target.value)}>
           {campaigns.map((c) => (
@@ -80,28 +85,28 @@ export default function CreatorPage({ uid }: { uid: string }) {
         <input
           value={url}
           onChange={(e) => setUrl(e.target.value)}
-          placeholder="https://www.tiktok.com/@you/video/123"
+          placeholder={t("creator.urlPlaceholder")}
           size={45}
         />
-        <button disabled={saving}>{saving ? "Submitting..." : "Submit"}</button>
+        <button disabled={saving}>{saving ? t("creator.submitting") : t("creator.submit")}</button>
       </form>
-      {formError && <p className="error">{formError}</p>}
+      {formError && <p className="error">{t(formError)}</p>}
 
-      <h2>My submissions</h2>
+      <h2>{t("creator.mine")}</h2>
       {listError ? (
-        <p className="error">Could not load submissions: {listError}</p>
+        <p className="error">{t("creator.listError", { message: listError })}</p>
       ) : submissions === null ? (
-        <p className="note">Loading...</p>
+        <p className="note">{t("app.loading")}</p>
       ) : submissions.length === 0 ? (
-        <p className="note">No submissions yet.</p>
+        <p className="note">{t("creator.empty")}</p>
       ) : (
         <table>
           <thead>
             <tr>
-              <th>Campaign</th>
-              <th>Link</th>
-              <th>Status</th>
-              <th>Submitted</th>
+              <th>{t("table.campaign")}</th>
+              <th>{t("table.link")}</th>
+              <th>{t("table.status")}</th>
+              <th>{t("table.submitted")}</th>
             </tr>
           </thead>
           <tbody>
@@ -110,10 +115,10 @@ export default function CreatorPage({ uid }: { uid: string }) {
                 <td>{titleOf(s.campaignId)}</td>
                 <td>{s.tiktokUrl}</td>
                 <td>
-                  {s.status}
+                  {t(`status.${s.status}`)}
                   {s.reason && <div className="note">{s.reason}</div>}
                 </td>
-                <td>{s.createdAt?.toDate().toLocaleString() ?? ""}</td>
+                <td>{s.createdAt?.toDate().toLocaleString(lang === "th" ? "th-TH" : "en-GB") ?? ""}</td>
               </tr>
             ))}
           </tbody>
