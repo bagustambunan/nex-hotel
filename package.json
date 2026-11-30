@@ -1,0 +1,9 @@
+{
+  "name": "nex-hotel",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "devDependencies": {
+    "firebase-tools": "^15.37.0"
+  }
+}
