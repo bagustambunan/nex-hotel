@@ -1,8 +1,55 @@
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
-    match /{document=**} {
-      allow read, write: if false;
+
+    function signedIn() {
+      return request.auth != null;
     }
+
+    // a missing claim means creator. get() avoids an error when the key is absent
+    function isOps() {
+      return signedIn() && request.auth.token.get('ops', false) == true;
+    }
+
+    // tiktok.com/@user/video/123 or vm.tiktok.com/code, same regex as the web form
+    function validTikTokUrl(url) {
+      return url is string
+        && url.matches('^https://(www[.]tiktok[.]com/@[A-Za-z0-9._]+/video/[0-9]+|vm[.]tiktok[.]com/[A-Za-z0-9]+/?)$');
+    }
+
+    function campaignIsOpen(id) {
+      let path = /databases/$(database)/documents/campaigns/$(id);
+      return exists(path) && get(path).data.status == 'open';
+    }
+
+    // the creator form needs the campaign list
+    match /campaigns/{id} {
+      allow read: if signedIn();
+    }
+
+    // no update or delete rule: status only changes through functions (Admin SDK)
+    match /submissions/{id} {
+      allow read: if isOps() || (signedIn() && resource.data.creatorId == request.auth.uid);
+
+      allow create: if signedIn()
+        && !isOps()
+        && request.resource.data.keys().hasOnly(['campaignId', 'creatorId', 'tiktokUrl', 'status', 'createdAt'])
+        && request.resource.data.keys().hasAll(['campaignId', 'creatorId', 'tiktokUrl', 'status', 'createdAt'])
+        && request.resource.data.creatorId == request.auth.uid
+        && request.resource.data.status == 'pending'
+        && request.resource.data.createdAt == request.time
+        && validTikTokUrl(request.resource.data.tiktokUrl)
+        && campaignIsOpen(request.resource.data.campaignId);
+    }
+
+    match /auditLogs/{id} {
+      allow read: if isOps();
+    }
+
+    match /creators/{id} {
+      allow read: if isOps();
+    }
+
+    // anything not matched above is denied
   }
 }
