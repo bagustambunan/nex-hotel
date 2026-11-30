@@ -3,7 +3,12 @@
   "version": "1.0.0",
   "private": true,
   "type": "module",
+  "scripts": {
+    "seed": "tsx scripts/seed.ts"
+  },
   "devDependencies": {
-    "firebase-tools": "^15.37.0"
+    "firebase-admin": "^14.5.1",
+    "firebase-tools": "^15.37.0",
+    "tsx": "^4.23.15"
   }
 }
