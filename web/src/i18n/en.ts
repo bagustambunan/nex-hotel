@@ -23,8 +23,7 @@ export const en = {
   "table.reason": "Reason",
 
   "filter.all": "All",
-  "filter.status": "Status",
-  "filter.campaign": "Campaign",
+  "filter.allCampaigns": "All campaigns",
 
   "creator.heading": "Submit a video",
   "creator.urlPlaceholder": "https://www.tiktok.com/@you/video/123",
@@ -38,6 +37,7 @@ export const en = {
   "creator.listError": "Could not load submissions: {message}",
 
   "ops.heading": "Review queue",
+  "ops.sub": "Approve or reject TikTok submissions, then mark approved ones as paid.",
   "ops.listError": "Could not load submissions: {message}",
   "ops.empty": "Nothing matches these filters.",
   "ops.approve": "Approve",
@@ -56,7 +56,9 @@ export const en = {
   "import.heading": "Import creators",
   "import.button": "Import",
   "import.busy": "Importing...",
-  "import.result": "Imported {imported}, skipped {skipped}.",
+  "import.sub": "Upload a CSV with name, email, tiktok_handle and city. Valid rows are saved, invalid rows are listed below.",
+  "import.imported": "Imported {count}",
+  "import.skipped": "Skipped {count}",
 
   "csv.name": "Name is empty",
   "csv.email": "Email is not valid",
@@ -68,6 +70,7 @@ export const en = {
   "csv.writeFailed": "Could not save this row",
 
   "export.heading": "Export payout",
+  "export.sub": "Download approved, unpaid submissions for one month (GMT+7) as CSV.",
   "export.button": "Export CSV",
   "export.empty": "No approved submissions in {month}.",
 };

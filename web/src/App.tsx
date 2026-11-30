@@ -3,6 +3,7 @@ import { onAuthStateChanged, signInWithEmailAndPassword, signOut } from "firebas
 import { auth } from "./firebase";
 import CreatorPage from "./CreatorPage";
 import OpsPage from "./OpsPage";
+import { OPS_TABS, type OpsTab } from "./types";
 import { useI18n } from "./i18n/context";
 import type { Key } from "./i18n/en";
 
@@ -20,6 +21,7 @@ export default function App() {
   // undefined = still checking, null = signed out
   const [session, setSession] = useState<Session | null | undefined>(undefined);
   const [loginError, setLoginError] = useState(false);
+  const [tab, setTab] = useState<OpsTab>("ops");
 
   useEffect(
     () =>
@@ -46,35 +48,52 @@ export default function App() {
 
   if (session === null) {
     return (
-      <main>
-        <header className="row">
-          <h1>{t("app.title")}</h1>
-          <span className="spacer" />
-          {toggleLang}
+      <>
+        <header className="top">
+          <div className="bar">
+            <span className="logo">Nex</span>
+            <span className="spacer" />
+            {toggleLang}
+          </div>
         </header>
-        <p>{t("app.signInAs")}</p>
-        <div className="row">
-          {DEMO_USERS.map((u) => (
-            <button key={u.email} onClick={() => login(u.email)}>
-              {t(u.label)}
-            </button>
-          ))}
-        </div>
-        {loginError && <p className="error">{t("app.loginFailed")}</p>}
-      </main>
+        <main>
+          <div className="card login">
+            <h1>{t("app.title")}</h1>
+            <p className="note">{t("app.signInAs")}</p>
+            <div className="stack">
+              {DEMO_USERS.map((u) => (
+                <button key={u.email} onClick={() => login(u.email)}>
+                  {t(u.label)}
+                </button>
+              ))}
+            </div>
+            {loginError && <p className="error">{t("app.loginFailed")}</p>}
+          </div>
+        </main>
+      </>
     );
   }
 
   return (
-    <main>
-      <header className="row">
-        <h1>{t("app.title")}</h1>
-        <span className="spacer" />
-        <span>{session.email}</span>
-        {toggleLang}
-        <button onClick={() => signOut(auth)}>{t("app.signOut")}</button>
+    <>
+      <header className="top">
+        <div className="bar">
+          <span className="logo">Nex</span>
+          {session.isOps && (
+            <nav className="tabs">
+              {OPS_TABS.map((k) => (
+                <button key={k} className={`tab ${tab === k ? "on" : ""}`} onClick={() => setTab(k)}>
+                  {t(`${k}.heading`)}
+                </button>
+              ))}
+            </nav>
+          )}
+          <span className="who">{session.email}</span>
+          {toggleLang}
+          <button onClick={() => signOut(auth)}>{t("app.signOut")}</button>
+        </div>
       </header>
-      {session.isOps ? <OpsPage /> : <CreatorPage uid={session.uid} />}
-    </main>
+      <main>{session.isOps ? <OpsPage tab={tab} /> : <CreatorPage uid={session.uid} />}</main>
+    </>
   );
 }

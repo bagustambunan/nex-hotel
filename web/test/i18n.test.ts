@@ -22,7 +22,7 @@ describe("i18n", () => {
   });
 
   it("fills placeholders", () => {
-    expect(translate("en", "import.result", { imported: 3, skipped: 4 })).toBe("Imported 3, skipped 4.");
+    expect(translate("en", "import.skipped", { count: 4 })).toBe("Skipped 4");
     expect(translate("th", "export.empty", { month: "2026-11" })).toBe("ไม่มีผลงานที่อนุมัติในเดือน 2026-11");
   });
 });

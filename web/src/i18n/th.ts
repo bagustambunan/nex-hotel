@@ -26,8 +26,7 @@ export const th: Record<Key, string> = {
   "table.reason": "เหตุผล",
 
   "filter.all": "ทั้งหมด",
-  "filter.status": "สถานะ",
-  "filter.campaign": "แคมเปญ",
+  "filter.allCampaigns": "ทุกแคมเปญ",
 
   "creator.heading": "ส่งวิดีโอ",
   "creator.urlPlaceholder": "https://www.tiktok.com/@you/video/123",
@@ -41,6 +40,7 @@ export const th: Record<Key, string> = {
   "creator.listError": "โหลดผลงานไม่สำเร็จ: {message}",
 
   "ops.heading": "คิวตรวจสอบ",
+  "ops.sub": "อนุมัติหรือปฏิเสธผลงาน TikTok แล้วทำเครื่องหมายว่าจ่ายแล้วสำหรับผลงานที่อนุมัติ",
   "ops.listError": "โหลดผลงานไม่สำเร็จ: {message}",
   "ops.empty": "ไม่มีรายการที่ตรงกับตัวกรอง",
   "ops.approve": "อนุมัติ",
@@ -59,7 +59,9 @@ export const th: Record<Key, string> = {
   "import.heading": "นำเข้าครีเอเตอร์",
   "import.button": "นำเข้า",
   "import.busy": "กำลังนำเข้า...",
-  "import.result": "นำเข้า {imported} รายการ ข้าม {skipped} รายการ",
+  "import.sub": "อัปโหลด CSV ที่มีคอลัมน์ name, email, tiktok_handle และ city แถวที่ถูกต้องจะถูกบันทึก แถวที่ไม่ถูกต้องจะแสดงด้านล่าง",
+  "import.imported": "นำเข้า {count}",
+  "import.skipped": "ข้าม {count}",
 
   "csv.name": "ไม่มีชื่อ",
   "csv.email": "อีเมลไม่ถูกต้อง",
@@ -71,6 +73,7 @@ export const th: Record<Key, string> = {
   "csv.writeFailed": "บันทึกแถวนี้ไม่สำเร็จ",
 
   "export.heading": "ส่งออกยอดจ่าย",
+  "export.sub": "ดาวน์โหลด CSV ของผลงานที่อนุมัติแล้วแต่ยังไม่จ่ายในเดือนที่เลือก (GMT+7)",
   "export.button": "ส่งออก CSV",
   "export.empty": "ไม่มีผลงานที่อนุมัติในเดือน {month}",
 };

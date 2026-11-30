@@ -35,18 +35,20 @@ export function ImportCreators() {
   }
 
   return (
-    <section>
-      <h2>{t("import.heading")}</h2>
+    <section className="card">
       <div className="row">
         <input type="file" accept=".csv,text/csv" onChange={(e) => setFile(e.target.files?.[0] ?? null)} />
-        <button disabled={!file || busy} onClick={run}>
+        <button className="primary" disabled={!file || busy} onClick={run}>
           {busy ? t("import.busy") : t("import.button")}
         </button>
       </div>
       {error && <p className="error">{t(error)}</p>}
       {result && (
         <>
-          <p>{t("import.result", { imported: result.imported, skipped: result.errors.length })}</p>
+          <p className="row">
+            <span className="badge imported">{t("import.imported", { count: result.imported })}</span>
+            <span className="badge skipped">{t("import.skipped", { count: result.errors.length })}</span>
+          </p>
           {result.errors.length > 0 && (
             <table>
               <thead>
@@ -92,11 +94,10 @@ export function ExportPayout({ submissions, campaigns }: { submissions: Submissi
   }
 
   return (
-    <section>
-      <h2>{t("export.heading")}</h2>
+    <section className="card">
       <div className="row">
         <input type="month" value={month} onChange={(e) => setPicked(e.target.value)} />
-        <button disabled={!month} onClick={exportCsv}>
+        <button className="primary" disabled={!month} onClick={exportCsv}>
           {t("export.button")}
         </button>
       </div>

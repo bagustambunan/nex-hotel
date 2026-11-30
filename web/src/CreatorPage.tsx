@@ -5,6 +5,7 @@ import { useI18n } from "./i18n/context";
 import type { Key } from "./i18n/en";
 import { errorKey } from "./lib/errorKey";
 import { isTikTokUrl } from "./lib/validateTikTokUrl";
+import { StatusBadge, VideoLink } from "./StatusBadge";
 import type { Campaign, Submission } from "./types";
 
 export default function CreatorPage({ uid }: { uid: string }) {
@@ -73,57 +74,64 @@ export default function CreatorPage({ uid }: { uid: string }) {
 
   return (
     <>
-      <h2>{t("creator.heading")}</h2>
-      <form onSubmit={submit} className="row">
-        <select value={campaignId} onChange={(e) => setCampaignId(e.target.value)}>
-          {campaigns.map((c) => (
-            <option key={c.id} value={c.id}>
-              {c.title}
-            </option>
-          ))}
-        </select>
-        <input
-          value={url}
-          onChange={(e) => setUrl(e.target.value)}
-          placeholder={t("creator.urlPlaceholder")}
-          size={45}
-        />
-        <button disabled={saving}>{saving ? t("creator.submitting") : t("creator.submit")}</button>
-      </form>
-      {formError && <p className="error">{t(formError)}</p>}
-
-      <h2>{t("creator.mine")}</h2>
-      {listError ? (
-        <p className="error">{t("creator.listError", { message: listError })}</p>
-      ) : submissions === null ? (
-        <p className="note">{t("app.loading")}</p>
-      ) : submissions.length === 0 ? (
-        <p className="note">{t("creator.empty")}</p>
-      ) : (
-        <table>
-          <thead>
-            <tr>
-              <th>{t("table.campaign")}</th>
-              <th>{t("table.link")}</th>
-              <th>{t("table.status")}</th>
-              <th>{t("table.submitted")}</th>
-            </tr>
-          </thead>
-          <tbody>
-            {submissions.map((s) => (
-              <tr key={s.id}>
-                <td>{titleOf(s.campaignId)}</td>
-                <td>{s.tiktokUrl}</td>
-                <td>
-                  {t(`status.${s.status}`)}
-                  {s.reason && <div className="note">{s.reason}</div>}
-                </td>
-                <td>{s.createdAt?.toDate().toLocaleString(lang === "th" ? "th-TH" : "en-GB") ?? ""}</td>
-              </tr>
+      <section className="card">
+        <h2>{t("creator.heading")}</h2>
+        <form onSubmit={submit} className="row">
+          <select value={campaignId} onChange={(e) => setCampaignId(e.target.value)}>
+            {campaigns.map((c) => (
+              <option key={c.id} value={c.id}>
+                {c.title}
+              </option>
             ))}
-          </tbody>
-        </table>
-      )}
+          </select>
+          <input
+            value={url}
+            onChange={(e) => setUrl(e.target.value)}
+            placeholder={t("creator.urlPlaceholder")}
+            className="grow"
+          />
+          <button className="primary" disabled={saving}>
+            {saving ? t("creator.submitting") : t("creator.submit")}
+          </button>
+        </form>
+        {formError && <p className="error">{t(formError)}</p>}
+      </section>
+
+      <section className="card">
+        <h2>{t("creator.mine")}</h2>
+        {listError ? (
+          <p className="error">{t("creator.listError", { message: listError })}</p>
+        ) : submissions === null ? (
+          <p className="note">{t("app.loading")}</p>
+        ) : submissions.length === 0 ? (
+          <p className="note">{t("creator.empty")}</p>
+        ) : (
+          <table>
+            <thead>
+              <tr>
+                <th>{t("table.campaign")}</th>
+                <th>{t("table.link")}</th>
+                <th>{t("table.status")}</th>
+                <th>{t("table.submitted")}</th>
+              </tr>
+            </thead>
+            <tbody>
+              {submissions.map((s) => (
+                <tr key={s.id}>
+                  <td>{titleOf(s.campaignId)}</td>
+                  <td>
+                    <VideoLink url={s.tiktokUrl} />
+                  </td>
+                  <td>
+                    <StatusBadge s={s} />
+                  </td>
+                  <td>{s.createdAt?.toDate().toLocaleString(lang === "th" ? "th-TH" : "en-GB") ?? ""}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        )}
+      </section>
     </>
   );
 }

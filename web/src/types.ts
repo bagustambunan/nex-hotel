@@ -18,3 +18,7 @@ export type Submission = {
   reason?: string;
   createdAt: Timestamp | null;
 };
+
+// tab ids double as i18n prefixes: "ops.heading", "export.heading", "import.heading"
+export const OPS_TABS = ["ops", "export", "import"] as const;
+export type OpsTab = (typeof OPS_TABS)[number];

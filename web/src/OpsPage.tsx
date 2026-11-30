@@ -6,11 +6,12 @@ import { db, functions } from "./firebase";
 import { useI18n } from "./i18n/context";
 import type { Key } from "./i18n/en";
 import { errorKey } from "./lib/errorKey";
-import type { Campaign, Status, Submission } from "./types";
+import { StatusBadge, VideoLink } from "./StatusBadge";
+import type { Campaign, OpsTab, Status, Submission } from "./types";
 
 const STATUSES: Status[] = ["pending", "approved", "rejected", "paid"];
 
-export default function OpsPage() {
+export default function OpsPage({ tab }: { tab: OpsTab }) {
   const { t } = useI18n();
   const [submissions, setSubmissions] = useState<Submission[] | null>(null); // null = loading
   const [campaigns, setCampaigns] = useState<Campaign[]>([]);
@@ -46,69 +47,82 @@ export default function OpsPage() {
   const [actionError, setActionError] = useState<Key | null>(null);
 
   // shortcut: filters run in the browser, no pagination. fine for a small dataset, move to queries when it grows
-  const rows = (submissions ?? []).filter(
-    (s) => (status === "all" || s.status === status) && (campaignId === "all" || s.campaignId === campaignId),
-  );
+  const inCampaign = (submissions ?? []).filter((s) => campaignId === "all" || s.campaignId === campaignId);
+  const rows = inCampaign.filter((s) => status === "all" || s.status === status);
+  const countOf = (st: string) => inCampaign.filter((s) => st === "all" || s.status === st).length;
   const titleOf = (id: string) => campaigns.find((c) => c.id === id)?.title ?? id;
+
+  if (tab === "export") {
+    return (
+      <>
+        <h1>{t("export.heading")}</h1>
+        <p className="sub">{t("export.sub")}</p>
+        {/* wait for the data, otherwise the export would see an empty list */}
+        {submissions && <ExportPayout submissions={submissions} campaigns={campaigns} />}
+      </>
+    );
+  }
+
+  if (tab === "import") {
+    return (
+      <>
+        <h1>{t("import.heading")}</h1>
+        <p className="sub">{t("import.sub")}</p>
+        <ImportCreators />
+      </>
+    );
+  }
 
   return (
     <>
-      <h2>{t("ops.heading")}</h2>
-      <div className="row">
-        <label>
-          {t("filter.status")}{" "}
-          <select value={status} onChange={(e) => setStatus(e.target.value)}>
-            <option value="all">{t("filter.all")}</option>
-            {STATUSES.map((s) => (
-              <option key={s} value={s}>
-                {t(`status.${s}`)}
-              </option>
-            ))}
-          </select>
-        </label>
-        <label>
-          {t("filter.campaign")}{" "}
-          <select value={campaignId} onChange={(e) => setCampaignId(e.target.value)}>
-            <option value="all">{t("filter.all")}</option>
-            {campaigns.map((c) => (
-              <option key={c.id} value={c.id}>
-                {c.title}
-              </option>
-            ))}
-          </select>
-        </label>
+      <h1>{t("ops.heading")}</h1>
+      <p className="sub">{t("ops.sub")}</p>
+
+      <div className="chips">
+        {["all", ...STATUSES].map((st) => (
+          <button key={st} className={`chip ${status === st ? "on" : ""}`} onClick={() => setStatus(st)}>
+            {t(st === "all" ? "filter.all" : `status.${st as Status}`)}
+            <i>{countOf(st)}</i>
+          </button>
+        ))}
+        <select value={campaignId} onChange={(e) => setCampaignId(e.target.value)}>
+          <option value="all">{t("filter.allCampaigns")}</option>
+          {campaigns.map((c) => (
+            <option key={c.id} value={c.id}>
+              {c.title}
+            </option>
+          ))}
+        </select>
       </div>
 
       {actionError && <p className="error">{t(actionError)}</p>}
 
-      {loadError ? (
-        <p className="error">{t("ops.listError", { message: loadError })}</p>
-      ) : submissions === null ? (
-        <p className="note">{t("app.loading")}</p>
-      ) : rows.length === 0 ? (
-        <p className="note">{t("ops.empty")}</p>
-      ) : (
-        <table>
-          <thead>
-            <tr>
-              <th>{t("table.campaign")}</th>
-              <th>{t("table.creator")}</th>
-              <th>{t("table.link")}</th>
-              <th>{t("table.status")}</th>
-              <th></th>
-            </tr>
-          </thead>
-          <tbody>
-            {rows.map((s) => (
-              <SubmissionRow key={s.id} s={s} title={titleOf(s.campaignId)} onDone={setActionError} />
-            ))}
-          </tbody>
-        </table>
-      )}
-
-      {/* wait for the data, otherwise the export would see an empty list */}
-      {submissions && <ExportPayout submissions={submissions} campaigns={campaigns} />}
-      <ImportCreators />
+      <div className="panel">
+        {loadError ? (
+          <p className="error empty">{t("ops.listError", { message: loadError })}</p>
+        ) : submissions === null ? (
+          <p className="note empty">{t("app.loading")}</p>
+        ) : rows.length === 0 ? (
+          <p className="note empty">{t("ops.empty")}</p>
+        ) : (
+          <table>
+            <thead>
+              <tr>
+                <th>{t("table.campaign")}</th>
+                <th>{t("table.creator")}</th>
+                <th>{t("table.link")}</th>
+                <th>{t("table.status")}</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody>
+              {rows.map((s) => (
+                <SubmissionRow key={s.id} s={s} title={titleOf(s.campaignId)} onDone={setActionError} />
+              ))}
+            </tbody>
+          </table>
+        )}
+      </div>
     </>
   );
 }
@@ -137,27 +151,37 @@ function SubmissionRow({ s, title, onDone }: RowProps) {
   return (
     <tr>
       <td>{title}</td>
-      <td>{s.creatorId}</td>
-      <td>{s.tiktokUrl}</td>
+      <td className="nowrap">{s.creatorId}</td>
       <td>
-        {t(`status.${s.status}`)}
-        {s.reason && <div className="note">{s.reason}</div>}
+        <VideoLink url={s.tiktokUrl} />
       </td>
       <td>
+        <StatusBadge s={s} />
+      </td>
+      <td className="actions">
         {s.status === "pending" && !rejecting && (
           <div className="row">
-            <button disabled={busy} onClick={() => call("reviewSubmission", { decision: "approve" })}>
+            <button
+              className="primary"
+              disabled={busy}
+              onClick={() => call("reviewSubmission", { decision: "approve" })}
+            >
               {t("ops.approve")}
             </button>
-            <button disabled={busy} onClick={() => setRejecting(true)}>
+            <button className="danger" disabled={busy} onClick={() => setRejecting(true)}>
               {t("ops.reject")}
             </button>
           </div>
         )}
         {s.status === "pending" && rejecting && (
           <div className="row">
-            <input value={reason} onChange={(e) => setReason(e.target.value)} placeholder={t("ops.reasonPlaceholder")} />
+            <input
+              value={reason}
+              onChange={(e) => setReason(e.target.value)}
+              placeholder={t("ops.reasonPlaceholder")}
+            />
             <button
+              className="danger"
               disabled={busy || !reason.trim()}
               onClick={() => call("reviewSubmission", { decision: "reject", reason })}
             >
@@ -169,7 +193,7 @@ function SubmissionRow({ s, title, onDone }: RowProps) {
           </div>
         )}
         {s.status === "approved" && (
-          <button disabled={busy} onClick={() => call("markPaid", {})}>
+          <button className="ghost" disabled={busy} onClick={() => call("markPaid", {})}>
             {t("ops.markPaid")}
           </button>
         )}
