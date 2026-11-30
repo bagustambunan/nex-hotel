@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { collection, onSnapshot } from "firebase/firestore";
 import { httpsCallable } from "firebase/functions";
+import { ExportPayout, ImportCreators } from "./CsvPanels";
 import { db, functions } from "./firebase";
 import { errorMessage } from "./lib/errorMessage";
 import type { Campaign, Status, Submission } from "./types";
@@ -103,6 +104,10 @@ export default function OpsPage() {
           </tbody>
         </table>
       )}
+
+      {/* wait for the data, otherwise the export would see an empty list */}
+      {submissions && <ExportPayout submissions={submissions} campaigns={campaigns} />}
+      <ImportCreators />
     </>
   );
 }
